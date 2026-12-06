@@ -51,7 +51,10 @@ async function fetchGenderProducts(region, lang, genderId) {
     if (items.length === 0) break;
 
     for (const item of items) {
-      if (item.l1Id) {
+      if (!item.l1Id) continue;
+      const existing = map.get(item.l1Id);
+      // Prefer main product (priceGroup "00") over clearance color/size variants ("01", etc.)
+      if (!existing || (existing.priceGroup !== '00' && item.priceGroup === '00')) {
         map.set(item.l1Id, item);
       }
     }
@@ -167,10 +170,15 @@ async function main() {
       const jpTaxFreeKrw = Math.round((priceJp / TAX_FREE_DIVISOR) * fx.jpyToKrw);
       const diffTaxFree = priceKr - jpTaxFreeKrw;
 
+      const krPg = kr.priceGroup || '00';
+      const jpPg = jp.priceGroup || '00';
+
       merged.set(l1Id, {
         id: l1Id,
         productIdKr: kr.productId,
         productIdJp: jp.productId,
+        priceGroupKr: krPg,
+        priceGroupJp: jpPg,
         nameKr: kr.name,
         nameJp: jp.name,
         gender: cat.key,
@@ -182,8 +190,8 @@ async function main() {
         flagsJp: jpFlags.codes,
         salePeriodKr: krFlags.salePeriod,
         salePeriodJp: jpFlags.salePeriod,
-        urlKr: `https://www.uniqlo.com/kr/ko/products/${kr.productId}`,
-        urlJp: `https://www.uniqlo.com/jp/ja/products/${jp.productId}`,
+        urlKr: `https://www.uniqlo.com/kr/ko/products/${kr.productId}/${krPg}`,
+        urlJp: `https://www.uniqlo.com/jp/ja/products/${jp.productId}/${jpPg}`,
         _diffTaxFree: diffTaxFree,
       });
     }
