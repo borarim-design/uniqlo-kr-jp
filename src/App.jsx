@@ -231,8 +231,9 @@ export default function App() {
           <p className="ad-disclosure">제휴 링크 · 예약 시 수수료를 받을 수 있어요</p>
           <h1>유니클로 한·일 가격 비교</h1>
           <p className="masthead-desc">
-            한국 감사제·기간한정 세일가와 일본 현지 가격을 같은 6자리 품번 기준으로
-            나란히 비교합니다.
+            한국 감사제·기간한정 세일가와 일본 현지 가격을
+            <br />
+            같은 6자리 품번 기준으로 나란히 비교합니다.
           </p>
         </div>
 
