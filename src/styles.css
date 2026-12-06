@@ -180,6 +180,7 @@ select {
   font-size: 13px;
   font-weight: 500;
   color: var(--ink-muted);
+  white-space: nowrap;
 }
 
 .summary-number {
@@ -407,6 +408,8 @@ select {
   font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
   font-size: 12px;
+  min-width: 26px;
+  text-align: right;
 }
 
 .tax-switch input:checked ~ .tax-state {
@@ -685,10 +688,14 @@ select {
 }
 
 .ledger-sub {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 400;
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
 }
 
 .flags {

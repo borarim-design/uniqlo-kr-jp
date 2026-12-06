@@ -437,7 +437,7 @@ export default function App() {
                       </span>
                       <span className="ledger-price">{formatKrw(item.jpKrw)}</span>
                       <span className="ledger-sub">
-                        {formatJpy(item.priceJp)} ({taxFree ? '면세' : '세금포함'})
+                        {formatJpy(item.priceJp)} · {taxFree ? '면세' : '세금포함'}
                       </span>
                       <FlagList
                         flags={item.flagsJp}
