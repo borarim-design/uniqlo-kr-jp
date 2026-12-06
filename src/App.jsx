@@ -3,6 +3,13 @@ import { useEffect, useMemo, useState } from 'react';
 const TAX_FREE_DIVISOR = 1.1;
 const PAGE_SIZE = 36;
 
+const AFFILIATE_LINKS = [
+  { url: 'https://3ha.in/r/1024145', label: '신주쿠역 도보 15초 무인 체크인 도쿄 호텔' },
+  { url: 'https://3ha.in/r/1024109', label: '오사카 대욕장 있는 가성비 신상 호텔' },
+  { url: 'https://3ha.in/r/1024204', label: '삿포로 뷰 맛집 2025년 1위 호텔' },
+  { url: 'https://3ha.in/r/1024179', label: '후쿠오카 조식 맛집 1등 후기 8,000개' },
+];
+
 const CATEGORY_TABS = [
   ['ALL', '전체'],
   ['WOMEN', 'WOMEN'],
@@ -221,6 +228,7 @@ export default function App() {
             <span className="eyebrow-mark" aria-hidden="true" />
             <span>UNIQLO KR · JP PRICE INDEX</span>
           </div>
+          <p className="ad-disclosure">제휴 링크 · 예약 시 수수료를 받을 수 있어요</p>
           <h1>유니클로 한·일 가격 비교</h1>
           <p className="masthead-desc">
             한국 감사제·기간한정 세일가와 일본 현지 가격을 같은 6자리 품번 기준으로
@@ -239,6 +247,23 @@ export default function App() {
           </div>
         </div>
       </header>
+
+      <aside className="ad-row" aria-label="제휴 광고">
+        <p className="ad-line">
+          <span className="ad-tag">AD</span>
+          {AFFILIATE_LINKS.map((a) => (
+            <a
+              key={a.url}
+              className="ad-link"
+              href={a.url}
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+            >
+              {a.label}
+            </a>
+          ))}
+        </p>
+      </aside>
 
       <section className="summary-strip" aria-label="비교 요약">
         <div className="summary-cell">
