@@ -237,14 +237,28 @@ export default function App() {
           </p>
         </div>
 
-        <div className="fx-ledger" aria-label="기준 환율 및 갱신 시각">
-          <div className="fx-item">
-            <span className="fx-label">기준 환율</span>
-            <span className="fx-value">¥100 = {formatKrw(rate100)}</span>
-          </div>
-          <div className="fx-item">
-            <span className="fx-label">데이터 갱신</span>
-            <span className="fx-value-sub">{formatUpdatedAt(data.updatedAt)}</span>
+        <div className="masthead-right">
+          <a
+            className="travel-link"
+            href="https://travel.modoovi.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span className="travel-brand">modoovi travel</span>
+            <span className="travel-sep" aria-hidden="true">·</span>
+            <span>일본 여행 꿀팁 보러가기</span>
+            <span className="travel-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <div className="fx-ledger" aria-label="기준 환율 및 갱신 시각">
+            <div className="fx-item">
+              <span className="fx-label">기준 환율</span>
+              <span className="fx-value">¥100 = {formatKrw(rate100)}</span>
+            </div>
+            <div className="fx-item">
+              <span className="fx-label">데이터 갱신</span>
+              <span className="fx-value-sub">{formatUpdatedAt(data.updatedAt)}</span>
+            </div>
           </div>
         </div>
       </header>

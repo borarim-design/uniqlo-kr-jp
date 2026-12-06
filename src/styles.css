@@ -75,8 +75,56 @@ select {
   border-bottom: 1px solid var(--line-strong);
   display: grid;
   grid-template-columns: 1fr auto;
-  align-items: end;
+  align-items: stretch;
   gap: 24px;
+}
+
+.masthead-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 18px;
+}
+
+.travel-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--surface);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.travel-link:hover {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.travel-brand {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.travel-sep {
+  opacity: 0.45;
+}
+
+.travel-arrow {
+  font-size: 11px;
+  opacity: 0.7;
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.travel-link:hover .travel-arrow {
+  transform: translate(1px, -1px);
+  opacity: 1;
 }
 
 .eyebrow {
@@ -886,6 +934,11 @@ select {
   .masthead {
     grid-template-columns: 1fr;
     gap: 18px;
+  }
+
+  .masthead-right {
+    align-items: flex-start;
+    gap: 14px;
   }
 
   .fx-ledger {
