@@ -332,9 +332,8 @@ export default function App() {
         </div>
       </header>
 
-      <aside className="ad-row" aria-label="제휴 광고">
+      <aside className="ad-row" aria-label="제휴 추천 숙소">
         <p className="ad-line">
-          <span className="ad-tag">AD</span>
           {AFFILIATE_LINKS.map((a) => (
             <a
               key={a.url}

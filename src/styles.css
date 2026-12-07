@@ -162,17 +162,6 @@ select {
   line-height: 1.5;
 }
 
-.ad-tag {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--ink-muted);
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  padding: 0 5px;
-  line-height: 1.5;
-}
-
 .ad-link {
   color: var(--ink-secondary);
   font-weight: 500;
