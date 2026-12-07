@@ -1,7 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 
 const TAX_FREE_DIVISOR = 1.1;
+const TAX_FREE_MIN_JPY = 5500;
 const PAGE_SIZE = 36;
+const SAVED_STORAGE_KEY = 'uniqlo-kr-jp:saved-v1';
+
+function loadSavedIds() {
+  try {
+    const raw = window.localStorage.getItem(SAVED_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
 
 const AFFILIATE_LINKS = [
   { url: 'https://3ha.in/r/1024145', label: '신주쿠역 도보 15초 무인 체크인 도쿄 호텔' },
@@ -72,10 +84,40 @@ export default function App() {
   const [category, setCategory] = useState('ALL');
   const [taxFree, setTaxFree] = useState(true);
   const [krSaleOnly, setKrSaleOnly] = useState(false);
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [savedIds, setSavedIds] = useState(loadSavedIds);
   const [filter, setFilter] = useState('all');
   const [sort, setSort] = useState('jp-best');
   const [query, setQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(savedIds));
+    } catch {
+      // Ignore storage quota / private mode errors
+    }
+  }, [savedIds]);
+
+  const savedSet = useMemo(() => new Set(savedIds), [savedIds]);
+
+  function toggleSave(id) {
+    setSavedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  }
+
+  function clearSaved() {
+    setSavedIds([]);
+  }
+
+  function handleToggleSavedOnly() {
+    setSavedOnly((prev) => {
+      const next = !prev;
+      if (next) setCategory('ALL');
+      return next;
+    });
+  }
 
   useEffect(() => {
     fetch('/data/products.json')
@@ -90,7 +132,7 @@ export default function App() {
   // Reset pagination whenever filters or sort change
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [category, krSaleOnly, filter, sort, query, taxFree]);
+  }, [category, krSaleOnly, savedOnly, filter, sort, query, taxFree]);
 
   const enriched = useMemo(() => {
     if (!data?.items) return [];
@@ -148,20 +190,47 @@ export default function App() {
     });
   }, [data, taxFree]);
 
+  const savedItems = useMemo(() => {
+    return enriched.filter((i) => savedSet.has(i.id));
+  }, [enriched, savedSet]);
+
+  const savedTotals = useMemo(() => {
+    const krTotal = savedItems.reduce((sum, i) => sum + i.priceKr, 0);
+    const jpYenTotal = savedItems.reduce((sum, i) => sum + i.priceJp, 0);
+    const jpKrwTotal = savedItems.reduce((sum, i) => sum + i.jpKrw, 0);
+    const diff = krTotal - jpKrwTotal;
+    const winner = diff > 500 ? 'jp' : diff < -500 ? 'kr' : 'tie';
+    const remainingForTaxFree = Math.max(0, TAX_FREE_MIN_JPY - jpYenTotal);
+    return {
+      count: savedItems.length,
+      krTotal,
+      jpYenTotal,
+      jpKrwTotal,
+      diff,
+      absDiff: Math.abs(diff),
+      winner,
+      remainingForTaxFree,
+    };
+  }, [savedItems]);
+
+  const baseList = useMemo(() => {
+    return savedOnly ? savedItems : enriched;
+  }, [savedOnly, savedItems, enriched]);
+
   const categoryCounts = useMemo(() => {
-    const map = { ALL: enriched.length, WOMEN: 0, MEN: 0, KIDS: 0, BABY: 0 };
-    for (const item of enriched) {
+    const map = { ALL: baseList.length, WOMEN: 0, MEN: 0, KIDS: 0, BABY: 0 };
+    for (const item of baseList) {
       for (const g of item.genders) {
         if (g in map) map[g] += 1;
       }
     }
     return map;
-  }, [enriched]);
+  }, [baseList]);
 
   const categoryFiltered = useMemo(() => {
-    if (category === 'ALL') return enriched;
-    return enriched.filter((i) => i.genders.includes(category));
-  }, [enriched, category]);
+    if (category === 'ALL') return baseList;
+    return baseList.filter((i) => i.genders.includes(category));
+  }, [baseList, category]);
 
   const saleFiltered = useMemo(() => {
     return krSaleOnly
@@ -343,6 +412,19 @@ export default function App() {
           </div>
 
           <div className="toolbar-toggles">
+            <button
+              type="button"
+              className={`saved-toggle ${savedOnly ? 'is-active' : ''}`}
+              aria-pressed={savedOnly}
+              onClick={handleToggleSavedOnly}
+            >
+              <span className="saved-heart" aria-hidden="true">
+                {savedOnly || savedTotals.count > 0 ? '♥' : '♡'}
+              </span>
+              <span>찜 목록</span>
+              <span className="saved-count">{savedTotals.count}</span>
+            </button>
+
             <label className={`check-toggle ${krSaleOnly ? 'is-checked' : ''}`}>
               <input
                 type="checkbox"
@@ -409,8 +491,70 @@ export default function App() {
         </div>
       </section>
 
+      {savedOnly && savedTotals.count > 0 && (
+        <section className="wishlist-bar" aria-label="찜한 상품 합계 비교">
+          <div className="wishlist-stats">
+            <div className="wishlist-stat">
+              <span className="wishlist-label">찜한 상품</span>
+              <strong className="wishlist-val">{savedTotals.count}벌</strong>
+            </div>
+            <div className="wishlist-stat">
+              <span className="wishlist-label">한국 합계</span>
+              <strong className="wishlist-val">{formatKrw(savedTotals.krTotal)}</strong>
+            </div>
+            <div className="wishlist-stat">
+              <span className="wishlist-label">
+                일본 합계 ({taxFree ? '면세' : '세금포함'})
+              </span>
+              <strong className="wishlist-val">
+                {formatKrw(savedTotals.jpKrwTotal)}
+                <span className="wishlist-yen"> ({formatJpy(savedTotals.jpYenTotal)})</span>
+              </strong>
+            </div>
+            <div className="wishlist-stat">
+              <span className="wishlist-label">총 차액</span>
+              <strong className={`wishlist-val is-${savedTotals.winner}`}>
+                {savedTotals.winner === 'jp'
+                  ? `일본 승 · ${formatKrw(savedTotals.absDiff)} 저렴`
+                  : savedTotals.winner === 'kr'
+                    ? `한국 승 · ${formatKrw(savedTotals.absDiff)} 저렴`
+                    : '거의 동일'}
+              </strong>
+            </div>
+          </div>
+
+          <div className="wishlist-foot">
+            <span
+              className={`taxfree-status ${savedTotals.remainingForTaxFree === 0 ? 'is-met' : ''}`}
+            >
+              {savedTotals.remainingForTaxFree === 0
+                ? '일본 면세 기준(¥5,500) 달성 ✓'
+                : `일본 면세(¥5,500)까지 ${formatJpy(savedTotals.remainingForTaxFree)} 남음`}
+            </span>
+            <button type="button" className="wishlist-clear" onClick={clearSaved}>
+              전체 비우기
+            </button>
+          </div>
+        </section>
+      )}
+
       {visibleItems.length === 0 ? (
-        <div className="status-block">조건에 맞는 상품이 없습니다.</div>
+        <div className="status-block">
+          {savedOnly && savedTotals.count === 0 ? (
+            <div className="empty-saved">
+              <p>아직 찜한 상품이 없습니다. 상품 카드의 ♡ 찜 버튼을 눌러 이 기기에 모아보세요.</p>
+              <button
+                type="button"
+                className="load-more-btn"
+                onClick={() => setSavedOnly(false)}
+              >
+                전체 상품 보기
+              </button>
+            </div>
+          ) : (
+            '조건에 맞는 상품이 없습니다.'
+          )}
+        </div>
       ) : (
         <>
           <main className="catalog">
@@ -437,7 +581,25 @@ export default function App() {
                         <span className="verdict-pct">-{item.pct}%</span>
                       )}
                     </span>
-                    <span className="product-code">#{item.id}</span>
+                    <div className="verdict-right">
+                      <span className="product-code">#{item.id}</span>
+                      <button
+                        type="button"
+                        className={`save-btn ${savedSet.has(item.id) ? 'is-saved' : ''}`}
+                        aria-pressed={savedSet.has(item.id)}
+                        aria-label={
+                          savedSet.has(item.id)
+                            ? `${item.nameKr} 찜 해제`
+                            : `${item.nameKr} 찜하기`
+                        }
+                        onClick={() => toggleSave(item.id)}
+                      >
+                        <span aria-hidden="true">
+                          {savedSet.has(item.id) ? '♥' : '♡'}
+                        </span>
+                        <span>{savedSet.has(item.id) ? '찜함' : '찜'}</span>
+                      </button>
+                    </div>
                   </div>
 
                   <div className="product-head">
