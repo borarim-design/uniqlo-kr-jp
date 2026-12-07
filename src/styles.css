@@ -1169,3 +1169,14 @@ select {
     animation-duration: 0.01ms !important;
   }
 }
+
+.comparison-guide {
+  width: min(92%, 76ch);
+  margin: 0 auto 4rem;
+  line-height: 1.65;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.comparison-guide details { border-top: 1px solid var(--line); }
+.comparison-guide summary { padding: 0.8rem 0; cursor: pointer; font-weight: 600; }
+.comparison-guide details p { margin: 0 0 1rem; }
