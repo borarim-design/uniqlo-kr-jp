@@ -670,6 +670,17 @@ export default function App() {
                         ↗
                       </span>
                     </a>
+                    <a
+                      className="store-link store-link-stylehint"
+                      href={`${item.urlKr}/stylehint/styles`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <span>스타일힌트 착샷 보기</span>
+                      <span className="store-link-arrow" aria-hidden="true">
+                        ↗
+                      </span>
+                    </a>
                   </div>
                 </article>
               );

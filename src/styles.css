@@ -1037,6 +1037,17 @@ select {
   color: var(--ink);
 }
 
+.store-link-stylehint {
+  grid-column: 1 / -1;
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+}
+
+.store-link-stylehint:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
 .store-link-arrow {
   font-size: 11px;
   opacity: 0.6;
