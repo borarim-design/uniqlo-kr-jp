@@ -120,7 +120,7 @@ export default function App() {
   }
 
   useEffect(() => {
-    fetch('/data/products.json')
+    fetch('./data/products.json')
       .then((res) => {
         if (!res.ok) throw new Error(`데이터 로드 실패 (${res.status})`);
         return res.json();
