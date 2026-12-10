@@ -66,7 +66,7 @@ select {
 .page {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 24px 96px;
+  padding: 0 24px 40px;
 }
 
 /* Editorial Masthead */
@@ -1137,7 +1137,7 @@ select {
 
 @media (max-width: 600px) {
   .page {
-    padding: 0 16px 64px;
+    padding: 0 16px 32px;
   }
 
   .masthead {
@@ -1182,12 +1182,61 @@ select {
 }
 
 .comparison-guide {
-  width: min(92%, 76ch);
-  margin: 0 auto 4rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px 72px;
   line-height: 1.65;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-.comparison-guide details { border-top: 1px solid var(--line); }
-.comparison-guide summary { padding: 0.8rem 0; cursor: pointer; font-weight: 600; }
-.comparison-guide details p { margin: 0 0 1rem; }
+.comparison-guide h2 {
+  margin: 0 0 8px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.comparison-guide > p {
+  margin: 0 0 16px;
+  max-width: 72ch;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.comparison-guide > p:last-child {
+  margin: 16px 0 0;
+}
+.comparison-guide a {
+  color: var(--ink-muted);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.comparison-guide a:hover {
+  color: var(--ink);
+}
+.comparison-guide details {
+  border-top: 1px solid var(--line);
+}
+.comparison-guide details:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+.comparison-guide summary {
+  padding: 12px 0;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.comparison-guide details p {
+  margin: 0 0 14px;
+  max-width: 72ch;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+@media (max-width: 600px) {
+  .comparison-guide {
+    padding: 0 16px 56px;
+  }
+}
