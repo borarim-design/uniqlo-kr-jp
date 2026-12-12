@@ -652,6 +652,10 @@ select {
   overflow-wrap: anywhere;
 }
 
+.catalog-travel-ad[data-placement="bottom"] {
+  margin: 36px auto 0;
+}
+
 .catalog-travel-ad iframe {
   display: block;
   width: 100%;

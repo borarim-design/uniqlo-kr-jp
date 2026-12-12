@@ -6,9 +6,9 @@ const PAGE_SIZE = 36;
 const SAVED_STORAGE_KEY = 'uniqlo-kr-jp:saved-v1';
 const MYREALTRIP_WIDGET_URL = 'https://ads-partners.myrealtrip.com/widgets.html?id=632&trackingCode=MRTW-a5acaa99dc3d4d41970f59c2780d9303&template=carousel&width=1200&height=200&bordered=true';
 
-function TravelCatalogAd() {
+function TravelCatalogAd({ placement }) {
   return (
-    <aside className="catalog-travel-ad" data-placement="middle" aria-label="마이리얼트립 제휴 광고">
+    <aside className="catalog-travel-ad" data-placement={placement} aria-label="마이리얼트립 제휴 광고">
       <p>마이리얼트립과 함께하는 마케팅 파트너십을 통해, 여행자가 구매할 때마다 일정 비율의 수수료를 지급받습니다.</p>
       <iframe
         src={MYREALTRIP_WIDGET_URL}
@@ -305,9 +305,8 @@ export default function App() {
   const rate100 = Math.round(data.exchangeRate.jpyToKrw * 100);
   const shownItems = visibleItems.slice(0, visibleCount);
   const hasMore = visibleItems.length > visibleCount;
-  const adAfterProduct = window.location.hostname === 'travel.modoovi.com'
-    ? Math.min(6, shownItems.length)
-    : 0;
+  const showTravelAds = window.location.hostname === 'travel.modoovi.com';
+  const adAfterProduct = Math.min(6, shownItems.length);
 
   return (
     <div className="page">
@@ -704,8 +703,8 @@ export default function App() {
                   </div>
                 </article>
               );
-              return index + 1 === adAfterProduct
-                ? [product, <TravelCatalogAd key="travel-catalog-ad" />]
+              return showTravelAds && index + 1 === adAfterProduct
+                ? [product, <TravelCatalogAd key="travel-catalog-ad" placement="middle" />]
                 : [product];
             })}
           </main>
@@ -724,6 +723,8 @@ export default function App() {
           )}
         </>
       )}
+
+      {showTravelAds && <TravelCatalogAd placement="bottom" />}
 
       <footer className="footer">
         <p>
