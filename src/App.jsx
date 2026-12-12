@@ -6,15 +6,9 @@ const PAGE_SIZE = 36;
 const SAVED_STORAGE_KEY = 'uniqlo-kr-jp:saved-v1';
 const MYREALTRIP_WIDGET_URL = 'https://ads-partners.myrealtrip.com/widgets.html?id=632&trackingCode=MRTW-a5acaa99dc3d4d41970f59c2780d9303&template=carousel&width=1200&height=200&bordered=true';
 
-function getCatalogColumns() {
-  if (window.matchMedia('(max-width: 600px)').matches) return 1;
-  if (window.matchMedia('(max-width: 960px)').matches) return 2;
-  return 3;
-}
-
-function TravelCatalogAd({ placement }) {
+function TravelCatalogAd() {
   return (
-    <aside className="catalog-travel-ad" data-placement={placement} aria-label="마이리얼트립 제휴 광고">
+    <aside className="catalog-travel-ad" data-placement="bottom" aria-label="마이리얼트립 제휴 광고">
       <p>마이리얼트립과 함께하는 마케팅 파트너십을 통해, 여행자가 구매할 때마다 일정 비율의 수수료를 지급받습니다.</p>
       <iframe
         src={MYREALTRIP_WIDGET_URL}
@@ -102,17 +96,6 @@ function FlagList({ flags, salePeriod }) {
 }
 
 export default function App() {
-  const [catalogColumns, setCatalogColumns] = useState(getCatalogColumns);
-
-  useEffect(() => {
-    // These breakpoints match the product grid in styles.css.
-    const queries = ['(max-width: 600px)', '(max-width: 960px)'].map(query => window.matchMedia(query));
-    const updateColumns = () => setCatalogColumns(getCatalogColumns());
-    queries.forEach(query => query.addEventListener('change', updateColumns));
-    updateColumns();
-    return () => queries.forEach(query => query.removeEventListener('change', updateColumns));
-  }, []);
-
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [category, setCategory] = useState('ALL');
@@ -323,7 +306,6 @@ export default function App() {
   const shownItems = visibleItems.slice(0, visibleCount);
   const hasMore = visibleItems.length > visibleCount;
   const showTravelAds = window.location.hostname === 'travel.modoovi.com';
-  const adAfterProduct = Math.min(catalogColumns * 2, shownItems.length - 1);
 
   return (
     <div className="page">
@@ -593,7 +575,7 @@ export default function App() {
       ) : (
         <>
           <main className="catalog">
-            {shownItems.flatMap((item, index) => {
+            {shownItems.map((item) => {
               const verdictLabel =
                 item.winner === 'jp'
                   ? `일본 승 · ${formatKrw(item.absDiff)} 저렴`
@@ -601,7 +583,7 @@ export default function App() {
                     ? `한국 승 · ${formatKrw(item.absDiff)} 저렴`
                     : '가격 거의 동일';
 
-              const product = (
+              return (
                 <article key={item.id} className="product">
                   <div className="product-media">
                     {item.image && (
@@ -720,9 +702,6 @@ export default function App() {
                   </div>
                 </article>
               );
-              return showTravelAds && index + 1 === adAfterProduct
-                ? [product, <TravelCatalogAd key="travel-catalog-ad" placement="middle" />]
-                : [product];
             })}
           </main>
 
@@ -741,7 +720,7 @@ export default function App() {
         </>
       )}
 
-      {showTravelAds && <TravelCatalogAd placement="bottom" />}
+      {showTravelAds && <TravelCatalogAd />}
 
       <footer className="footer">
         <p>

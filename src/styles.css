@@ -636,12 +636,9 @@ select {
 }
 
 .catalog-travel-ad {
-  grid-column: 1 / -1;
-  min-width: 0;
   max-width: 1200px;
   width: 100%;
-  justify-self: center;
-  margin: 8px 0;
+  margin: 36px auto 0;
   color: #465047;
   font-size: 12px;
   line-height: 1.55;
@@ -650,10 +647,6 @@ select {
 .catalog-travel-ad p {
   margin: 0 0 7px;
   overflow-wrap: anywhere;
-}
-
-.catalog-travel-ad[data-placement="bottom"] {
-  margin: 36px auto 0;
 }
 
 .catalog-travel-ad iframe {
