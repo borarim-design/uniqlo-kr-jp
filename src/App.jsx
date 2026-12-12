@@ -6,6 +6,12 @@ const PAGE_SIZE = 36;
 const SAVED_STORAGE_KEY = 'uniqlo-kr-jp:saved-v1';
 const MYREALTRIP_WIDGET_URL = 'https://ads-partners.myrealtrip.com/widgets.html?id=632&trackingCode=MRTW-a5acaa99dc3d4d41970f59c2780d9303&template=carousel&width=1200&height=200&bordered=true';
 
+function getCatalogColumns() {
+  if (window.matchMedia('(max-width: 600px)').matches) return 1;
+  if (window.matchMedia('(max-width: 960px)').matches) return 2;
+  return 3;
+}
+
 function TravelCatalogAd({ placement }) {
   return (
     <aside className="catalog-travel-ad" data-placement={placement} aria-label="마이리얼트립 제휴 광고">
@@ -96,6 +102,17 @@ function FlagList({ flags, salePeriod }) {
 }
 
 export default function App() {
+  const [catalogColumns, setCatalogColumns] = useState(getCatalogColumns);
+
+  useEffect(() => {
+    // These breakpoints match the product grid in styles.css.
+    const queries = ['(max-width: 600px)', '(max-width: 960px)'].map(query => window.matchMedia(query));
+    const updateColumns = () => setCatalogColumns(getCatalogColumns());
+    queries.forEach(query => query.addEventListener('change', updateColumns));
+    updateColumns();
+    return () => queries.forEach(query => query.removeEventListener('change', updateColumns));
+  }, []);
+
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [category, setCategory] = useState('ALL');
@@ -306,7 +323,7 @@ export default function App() {
   const shownItems = visibleItems.slice(0, visibleCount);
   const hasMore = visibleItems.length > visibleCount;
   const showTravelAds = window.location.hostname === 'travel.modoovi.com';
-  const adAfterProduct = Math.min(6, shownItems.length);
+  const adAfterProduct = Math.min(catalogColumns * 2, shownItems.length - 1);
 
   return (
     <div className="page">
