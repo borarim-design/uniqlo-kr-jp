@@ -4,6 +4,23 @@ const TAX_FREE_DIVISOR = 1.1;
 const TAX_FREE_MIN_JPY = 5500;
 const PAGE_SIZE = 36;
 const SAVED_STORAGE_KEY = 'uniqlo-kr-jp:saved-v1';
+const MYREALTRIP_WIDGET_URL = 'https://ads-partners.myrealtrip.com/widgets.html?id=632&trackingCode=MRTW-a5acaa99dc3d4d41970f59c2780d9303&template=carousel&width=1200&height=200&bordered=true';
+
+function TravelCatalogAd() {
+  return (
+    <aside className="catalog-travel-ad" data-placement="middle" aria-label="마이리얼트립 제휴 광고">
+      <p>마이리얼트립과 함께하는 마케팅 파트너십을 통해, 여행자가 구매할 때마다 일정 비율의 수수료를 지급받습니다.</p>
+      <iframe
+        src={MYREALTRIP_WIDGET_URL}
+        title="마이리얼트립 여행 상품"
+        width="1200"
+        height="200"
+        loading="lazy"
+        referrerPolicy="origin"
+      />
+    </aside>
+  );
+}
 
 function loadSavedIds() {
   try {
@@ -288,6 +305,9 @@ export default function App() {
   const rate100 = Math.round(data.exchangeRate.jpyToKrw * 100);
   const shownItems = visibleItems.slice(0, visibleCount);
   const hasMore = visibleItems.length > visibleCount;
+  const adAfterProduct = window.location.hostname === 'travel.modoovi.com'
+    ? Math.min(6, shownItems.length)
+    : 0;
 
   return (
     <div className="page">
@@ -557,7 +577,7 @@ export default function App() {
       ) : (
         <>
           <main className="catalog">
-            {shownItems.map((item) => {
+            {shownItems.flatMap((item, index) => {
               const verdictLabel =
                 item.winner === 'jp'
                   ? `일본 승 · ${formatKrw(item.absDiff)} 저렴`
@@ -565,7 +585,7 @@ export default function App() {
                     ? `한국 승 · ${formatKrw(item.absDiff)} 저렴`
                     : '가격 거의 동일';
 
-              return (
+              const product = (
                 <article key={item.id} className="product">
                   <div className="product-media">
                     {item.image && (
@@ -684,6 +704,9 @@ export default function App() {
                   </div>
                 </article>
               );
+              return index + 1 === adAfterProduct
+                ? [product, <TravelCatalogAd key="travel-catalog-ad" />]
+                : [product];
             })}
           </main>
 

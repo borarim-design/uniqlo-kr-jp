@@ -635,6 +635,29 @@ select {
   gap: 40px 24px;
 }
 
+.catalog-travel-ad {
+  grid-column: 1 / -1;
+  min-width: 0;
+  max-width: 1200px;
+  width: 100%;
+  justify-self: center;
+  margin: 8px 0;
+  color: #465047;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.catalog-travel-ad p {
+  margin: 0 0 7px;
+  overflow-wrap: anywhere;
+}
+
+.catalog-travel-ad iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+
 .product {
   display: flex;
   flex-direction: column;
