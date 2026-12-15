@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender-seo.mjs",
     "preview": "vite preview",
     "fetch:test": "node scripts/fetch-uniqlo.mjs --limit 10",
     "fetch": "node scripts/fetch-uniqlo.mjs"
