@@ -53,10 +53,24 @@ function main() {
       return { ...item, jpTaxFreeKrw, diff };
     });
 
-  const jpCheaperTop = [...enriched]
-    .filter((item) => item.diff > 0)
+  const jpCheaperAll = enriched.filter((item) => item.diff > 0);
+  const jpCheaperTop = [...jpCheaperAll]
     .sort((a, b) => b.diff - a.diff)
     .slice(0, 20);
+
+  const avgJpSavingsPct = jpCheaperAll.length
+    ? Math.round(
+        (jpCheaperAll.reduce((sum, item) => sum + item.diff / item.priceKr, 0) /
+          jpCheaperAll.length) *
+          100
+      )
+    : 0;
+
+  const popularLineupPattern = /(히트텍|에어리즘|후리스|다운|패딩|퍼프테크|PUFFTECH|캐시미어|와이드)/i;
+  const popularLineupTop = [...jpCheaperAll]
+    .filter((item) => popularLineupPattern.test(item.nameKr || ''))
+    .sort((a, b) => b.diff - a.diff)
+    .slice(0, 12);
 
   const krCheaperTop = [...enriched]
     .filter((item) => item.diff < 0)
@@ -105,11 +119,11 @@ function main() {
     '@graph': [
       {
         '@type': 'WebApplication',
-        name: '모두비 유니클로 한·일 가격 비교',
-        alternateName: '유니클로 일본 한국 가격 비교',
+        name: '유니클로 일본 가격 비교',
+        alternateName: '유니클로 가격 비교',
         url: CANONICAL_URL,
         description:
-          '한국 유니클로 감사제·기간한정 세일 가격과 일본 엔저·면세 10% 가격을 6자리 품번으로 매일 자동 비교하는 웹 도구',
+          '유니클로 일본 가격과 한국 공식몰 가격을 6자리 품번으로 매일 자동 비교하고 일본 면세 10% 적용 금액을 계산하는 웹 도구',
         applicationCategory: 'ShoppingApplication',
         operatingSystem: 'Web',
         inLanguage: 'ko-KR',
@@ -119,11 +133,6 @@ function main() {
           price: '0',
           priceCurrency: 'KRW',
         },
-        publisher: {
-          '@type': 'Organization',
-          name: '모두비',
-          url: 'https://modoovi.com/',
-        },
       },
       {
         '@type': 'BreadcrumbList',
@@ -131,13 +140,13 @@ function main() {
           {
             '@type': 'ListItem',
             position: 1,
-            name: '모두비 트래블',
+            name: '일본 여행·쇼핑 도구',
             item: 'https://travel.modoovi.com/',
           },
           {
             '@type': 'ListItem',
             position: 2,
-            name: '유니클로 한·일 가격 비교',
+            name: '유니클로 일본 가격 비교',
             item: CANONICAL_URL,
           },
         ],
@@ -145,29 +154,6 @@ function main() {
       {
         '@type': 'FAQPage',
         mainEntity: faqEntities,
-      },
-      {
-        '@type': 'ItemList',
-        name: `일본이 더 저렴한 유니클로 인기 상품 TOP ${jpCheaperTop.length} (${updatedDate} 기준)`,
-        numberOfItems: jpCheaperTop.length,
-        itemListElement: jpCheaperTop.map((item, index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          item: {
-            '@type': 'Product',
-            name: item.nameKr,
-            sku: item.id,
-            brand: { '@type': 'Brand', name: 'UNIQLO' },
-            ...(item.image ? { image: item.image } : {}),
-            url: CANONICAL_URL,
-            offers: {
-              '@type': 'Offer',
-              priceCurrency: 'KRW',
-              price: String(item.jpTaxFreeKrw),
-              availability: 'https://schema.org/InStock',
-            },
-          },
-        })),
       },
     ],
   };
@@ -199,9 +185,21 @@ function main() {
   const prerenderHtml = `
       <main class="seo-snapshot" style="max-width:1200px;margin:0 auto;padding:24px;">
         <header>
-          <h1>유니클로 일본·한국 가격 비교 (감사제 vs 엔저·면세 10%)</h1>
+          <h1>유니클로 일본 가격 비교 (한국 공식몰 vs 일본 면세 10%)</h1>
           <p>한국 유니클로와 일본 유니클로의 동일 6자리 품번 ${items.length.toLocaleString('ko-KR')}개 상품을 매일 자동 수집해 비교합니다. 기준일: ${escapeHtml(updatedDate)} · 적용 환율: 100엔 ≈ ${Math.round(rate * 100).toLocaleString('ko-KR')}원${categorySummary ? ` (${escapeHtml(categorySummary)})` : ''}.</p>
+          <p>${escapeHtml(updatedDate)} 기준, 전체 ${enriched.length.toLocaleString('ko-KR')}개 비교 상품 중 일본이 더 저렴한 상품은 ${jpCheaperAll.length.toLocaleString('ko-KR')}개이며 일본 면세 10% 적용 시 한국 정가 대비 평균 약 ${avgJpSavingsPct}% 저렴합니다.</p>
         </header>
+        ${
+          popularLineupTop.length
+            ? `<section>
+          <h2>인기 라인업(히트텍·에어리즘·후리스·다운) 일본 가격 비교</h2>
+          <table>
+            <thead><tr><th>품번</th><th>카테고리</th><th>상품명</th><th>한국 가격</th><th>일본 가격(면세 환산)</th><th>가격 차이</th></tr></thead>
+            <tbody>${renderRows(popularLineupTop)}</tbody>
+          </table>
+        </section>`
+            : ''
+        }
         <section>
           <h2>일본이 더 저렴한 유니클로 상품 TOP ${jpCheaperTop.length} (면세 10% 기준)</h2>
           <table>
